@@ -119,6 +119,7 @@ node_modules/
 
 # testing
 coverage
+.pytest_cache
 
 # production
 build

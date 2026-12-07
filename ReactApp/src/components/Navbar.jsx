@@ -66,6 +66,15 @@ const Navbar = () => {
           />
           <span>LPCM</span>
         </NavLink>
+        <NavLink to="/simulator" className={({ isActive }) => (isActive ? 'nav-button active' : 'nav-button')}>
+         <img
+            src={`/${isDarkMode ? 'simulatorDark.png' : 'simulator.png'}`}
+            alt="Simulator"
+            className="nav-icon"
+         />
+         <span>Simulator</span>
+        </NavLink>
+         
         <NavLink to="/settings" className={({ isActive }) => (isActive ? 'nav-button active' : 'nav-button')}>
           <img
             src={`/${isDarkMode ? 'gearIconSettingsDARK.png' : 'gearIconSettings.png'}`}

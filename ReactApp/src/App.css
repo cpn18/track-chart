@@ -107,7 +107,7 @@ button {
 .info-box-button {
   background-color: red; /* red bg */
   color: white; /* white text */
-  padding: 0.75rem 1.5rem; /* add padding */
+  /*padding: 0.75rem 1.5rem;  add padding */
   border: none; /* remove border */
   border-radius: 4px; /* round corners */
   font-size: 1rem; /* set font size */

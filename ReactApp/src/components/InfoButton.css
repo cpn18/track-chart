@@ -1,0 +1,110 @@
+.desktop-info {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* Question mark icon for toggling text */
+.toggle-info-icon {
+  position: fixed; /* position relative to container */
+  top: 10px; /* spacing from top */
+  right: 10px; /* spacing from right */
+  background-color: #ccc; /* light gray background */
+  color: black; /* text color */
+  border-radius: 20px; /* make it circular */
+  width: 30px; /* size of the icon */
+  height: 30px;
+  display: flex;
+  justify-content: center; /* center text horizontally */
+  align-items: center; /* center text vertically */
+  font-size: 1.2rem; /* font size */
+  cursor: pointer; /* pointer on hover */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); /* subtle shadow */
+  transition: background-color 0.3s, transform 0.2s; /* smooth hover effect */
+  pointer-events: auto;
+  z-index: 99999; /* Bring icon to the front */
+}
+
+.toggle-info-icon:hover {
+  background-color: #aaa; /* darker background on hover */
+  transform: scale(1.1); /* slightly enlarge on hover */
+}
+
+/* Text container for toggleable information */
+.info-text {
+  text-align: center; /* ensures all text is centered */
+  margin-top: 20px; /* spacing above text */
+}
+
+/* modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.modal-content {
+  background-color: white;
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
+  width: 90%;
+  max-width: 500px;
+  color: black; /* ! keep text black in dark mode ! */
+  text-align: center;
+}
+
+.modal-content h2 {
+  margin-bottom: 1rem;
+  color: black;
+}
+
+.modal-textarea {
+  width: 100%;
+  height: 100px;
+  margin-bottom: 1rem;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: space-around;
+}
+
+.modal-button {
+  margin-top: 20px;
+  background-color: red;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  font-weight: bold;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+  pointer-events: auto;
+}
+
+.modal-button:hover {
+  background-color: darkred;
+  transform: scale(1.05);
+  opacity: 0.9;
+}
+
+.modal-button.cancel {
+  background-color: red;
+}
+
+.modal-button.cancel:hover {
+  background-color: darkred;
+}

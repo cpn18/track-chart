@@ -22,7 +22,7 @@ while true; do
     timestamp=`date +%Y%m%d%H`
     ./simulator.py \
         ${port} \
-	${output} \
-	1>> ${output}/sim_stdout_${timestamp}.log \
-       	2>> ${output}/sim_stderr_${timestamp}.log
+	    ${output} \
+	    1>> ${output}/sim_stdout_${timestamp}.log \
+        2>> ${output}/sim_stderr_${timestamp}.log
 done

@@ -2,7 +2,9 @@
 import React, { useEffect, useState } from 'react';
 import '../App.css';
 import Footer from '../components/Footer';
+import Controlbar from '../components/ControlBar';
 import LidarView from '../components/LIDAR/LidarView';
+import SliderInput from '../components/Slider'
 
 const LIDAR = () => {
   const [enabled, setEnabled] = useState(false);
@@ -59,6 +61,8 @@ const LIDAR = () => {
       )}
 
       <Footer />
+      <Controlbar />
+      <SliderInput />
     </div>
   );
 };

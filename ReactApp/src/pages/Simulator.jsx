@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import './Simulator.css';
 import Footer from '../components/Footer';
+import Controlbar from '../components/ControlBar'
+import SliderInput from '../components/Slider'
 
 /**
  * Simulator page:
@@ -184,6 +186,8 @@ const Simulator = () => {
       </div>
       <p>If there are any questions on how to use the simulator, click the "?" icon above.</p>
       <Footer />
+      <SliderInput />
+      <Controlbar />
     </div>
   );
 };

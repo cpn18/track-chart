@@ -1,0 +1,3 @@
+[FILE_UPLOAD]
+datafile = test_file.json
+to_protect = /pirail/gps-pi/sim_data/sim_data.json

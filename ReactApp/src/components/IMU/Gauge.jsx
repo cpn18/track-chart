@@ -6,6 +6,7 @@ import {
   draw_line,
   draw_circle
 } from '../draw/pirail_draw';
+import InfoButton from '../InfoButton';
 
 function Gauge({ att, decay = 1 }) {
   const canvasRef = useRef(null);
@@ -82,6 +83,7 @@ function Gauge({ att, decay = 1 }) {
     <div>
       <canvas ref={canvasRef} width={400} height={400} />
       <div>{msg}</div>
+      <InfoButton />
     </div>
   );
 }

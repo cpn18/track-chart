@@ -1,3 +1,5 @@
+<<<<<<< HEAD
+=======
 ![PiRail Logo](ReactApp/public/pirailIcon.png)
 
 PiRail Data Collection and Analysis
@@ -11,7 +13,7 @@ See [Developing.md](docs/Developing.md) for instructions on setting up a develop
 
 | Year | Members                                                                                     |
 | ---- | ------------------------------------------------------------------------------------------- |
-| 2027 | TBD                                                                                         |
+| 2027 | Andrew Bailey, Grey Cole, Kaitlyn Newton, Parker Hertigan, Theo Kanteres                    |
 | 2026 | Bohdan Barnett, Joshua Beaton, Quinton Center, Zachary Dubuc, Raven Hodgdon, Aidan McErlain |
 | 2025 | Logan White, Adam Elsner, Dartagnan Birnie, David Scarborough, Genesis Soebagyo             |
 | 2024 | Jay Bazenas, Theo DiMambro, Will Morong                                                     |
@@ -47,3 +49,4 @@ Current frontend for the PiRail project. Ties components together
 ### [webserver](webserver/README.md)
 
 Old PiRail webserver
+>>>>>>> unh_capstone_2027

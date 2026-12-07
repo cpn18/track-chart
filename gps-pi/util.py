@@ -18,6 +18,13 @@ ERROR_DELAY = 5 # Seconds
 # Done Flag
 DONE = False
 
+# Base Directory
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))   # directory that util.py is in (gps-pi?)
+
+def get_path(relative_path):
+    '''Returns `relative_path` as an absolute path, relative to the directory `util.py` is in.'''
+    return os.path.join(BASE_DIR, relative_path)
+
 def timestamp():
     return datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 

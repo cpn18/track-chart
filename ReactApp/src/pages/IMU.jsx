@@ -2,7 +2,9 @@ import React, { useState, useEffect } from 'react';
 import './IMU.css';
 import '../App.css';
 import Footer from '../components/Footer';
+import Controlbar from '../components/ControlBar';
 import Gauge from '../components/IMU/Gauge'
+import SliderInput from '../components/Slider'
 
 const IMU = () => {
   const [enabled, setEnabled] = useState(true);
@@ -141,6 +143,8 @@ const IMU = () => {
       )}
 
       <Footer />
+      <Controlbar />
+      <SliderInput />
     </div>
   );
 };

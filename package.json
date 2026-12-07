@@ -4,6 +4,7 @@
     "vite-tsconfig-paths": "^6.1.1"
   },
   "devDependencies": {
+    "@types/node": "^24.19.1",
     "vite": "^7.1.12"
   }
 }

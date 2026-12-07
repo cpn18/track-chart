@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S python3 -u
 """
 Web Server
 """
@@ -60,53 +60,56 @@ class MyHandler(BaseHTTPRequestHandler):
         """ Mini Web Proxy """
 
         # Try to establish the connection
-        stream = self.headers['Accept'] == 'text/event-stream'
+        stream = self.headers.get('Accept') == 'text/event-stream'
+
         try:
-            response = requests.get(
+            with requests.get(
                 url,
                 headers=self.headers,
-                stream=stream,
-            )
-        except requests.exceptions.ConnectionError as ex:
-            self.send_error(http.client.SERVICE_UNAVAILABLE, str(ex))
-            return
+                stream=True,
+                timeout=(5, 30) if not stream else (5, None)
+            ) as response:
 
-        # Error response
-        if response.status_code != http.client.OK:
-            self.send_error(response.status_code, response.reason)
-            return
+                response.raise_for_status()
 
-        if verbose:
-            print("url: %s, proxying: headers=%s" % (url, response.headers))
-
-        # Start the response
-        self.send_response(http.client.OK)
-
-        # Copy certain response headers
-        for header in ['Content-Type']:
-            self.send_header(header, response.headers[header])
-
-        # If not streaming, must send the content-length
-        if not stream:
-            output = response.content
-            if not isinstance(output, bytes):
-                output = output.encode('utf-8')
-            self.send_header("Content-Length", str(len(output)))
-
-        # End of HTTP Headers
-        self.end_headers()
-
-        if not stream:
-            # Not streaming, just send the data
-            self.wfile.write(output)
-        else:
-            # Streaming, send each line
-            try:
-                for output in response.iter_content():
-                    self.wfile.write(output)
-            except (BrokenPipeError, ConnectionResetError) as ex:
                 if verbose:
-                    print("url: %s, exception=%s" % (url, ex))
+                    print(f"url: {url}, headers={response.headers}")
+
+                # Read non-streaming responses before sending headers.
+                if not stream:
+                    output = response.content
+
+                self.send_response(response.status_code)
+
+                if 'Content-Type' in response.headers:
+                    self.send_header(
+                        'Content-Type',
+                        response.headers['Content-Type']
+                    )
+
+                if not stream:
+                    self.send_header(
+                        'Content-Length',
+                        str(len(output))
+                    )
+
+                self.end_headers()
+
+                if not stream:
+                    self.wfile.write(output)
+                else:
+                    for chunk in response.iter_content(chunk_size=None):
+                        if chunk:
+                            self.wfile.write(chunk)
+                            self.wfile.flush()
+
+        except requests.exceptions.RequestException as ex:
+            if verbose:
+                print(f"Proxy request failed: {url}: {ex}")
+
+            # Only send an HTTP error if headers haven't already been sent.
+            if not self.wfile.closed:
+                self.close_connection = True
 
         if verbose:
             print("url: %s, exiting" % url)
@@ -125,9 +128,45 @@ class MyHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    def do_POST(self):
-        """Handle POST requests (e.g. /setup)."""
-        if self.path.startswith("/setup"):
+    def do_POST(self): 
+        # TODO: surely we don't need a mini proxy for each command...
+        def POSTmini_proxy(self, url):
+            """ Mini Web Proxy """
+            data = self.rfile.read(int(self.headers.get('content-length', 0)))
+
+            # Try to establish the connection
+            try:
+                response = requests.post(
+                    url,
+                    data=data,
+                    headers=self.headers,
+                )
+            except requests.exceptions.ConnectionError as ex:
+                self.send_error(http.client.SERVICE_UNAVAILABLE, str(ex))
+                return
+            # Error response
+            if response.status_code != http.client.OK:
+                self.send_error(response.status_code, response.reason)
+                return
+            # Start the response
+            self.send_response(http.client.OK)
+            # Copy certain response headers
+            for header in ['Content-Type']:
+                if header in response.headers:  # prevent keyerror on omitted headers
+                    self.send_header(header, response.headers[header])
+            # Send the content-length
+            output = response.content
+            if not isinstance(output, bytes):
+                 output = output.encode('utf-8')
+            self.send_header("Content-Length", str(len(output)))
+            # End of HTTP Headers
+            self.end_headers()
+            # Send the data
+            self.wfile.write(output)
+        parsedurl = urlparse(self.path)
+        path = parsedurl.path
+        """Handle POST requests (e.g. /setup, /playback/...)."""
+        if path.startswith("/setup"):
             data = json.loads(self.rfile.read(int(self.headers['content-length'])))
             # Example: store or update config in util
             for field in ['gps','imu','lidar','hpslidar','lpcm','simulator']:
@@ -143,6 +182,22 @@ class MyHandler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(output)))
             self.end_headers()
             self.wfile.write(output)
+        elif path.startswith("/playback"):
+            # check if rest of path valid
+            dest = path.removeprefix("/playback")
+            if dest in ['/play','/pause','/stop','/seek','/speed','/restart','/file']:
+                # verify simulator is on
+                enabled = CONFIG["sim"]["enable"]
+                if enabled == False:
+                    self.send_error(http.client.SERVICE_UNAVAILABLE, "Not Enabled")
+                else:
+                    # send to simulator
+                    host = CONFIG["sim"]["tcp"]["host"]
+                    port = CONFIG["sim"]["tcp"]["port"]
+                    POSTmini_proxy(self, f"http://{host}:{port}{self.path}")
+            else:
+                self.send_error(http.client.NOT_FOUND, self.path)
+
         else:
             self.send_error(http.client.NOT_FOUND, self.path)
 
@@ -151,6 +206,11 @@ class MyHandler(BaseHTTPRequestHandler):
     # Need to add a do_DELETE handler 
     #
     # Very similar to do_PUT, but can strip out the /config handling
+
+    def do_DELETE(self):
+        # TODO: actually route packet to the right module
+        # for barebones pre-implementation just return HTTP error 503
+        self.send_error(http.client.SERVICE_UNAVAILABLE, "Feature pending integration", "DELETE not currently implemented")
 
     def do_PUT(self):
         def mini_proxy(self, url):
@@ -175,7 +235,8 @@ class MyHandler(BaseHTTPRequestHandler):
             self.send_response(http.client.OK)
             # Copy certain response headers
             for header in ['Content-Type']:
-                self.send_header(header, response.headers[header])
+                if header in response.headers:
+                    self.send_header(header, response.headers[header])
             # Send the content-length
             output = response.content
             if not isinstance(output, bytes):
@@ -361,7 +422,7 @@ class MyHandler(BaseHTTPRequestHandler):
                 )
             return
 
-        elif self.path.startswith("/sim/"):
+        elif self.path.startswith("/sim/") or self.path.startswith("/playback/"):
             enabled = check_enabled([CONFIG['sim']])
             if enabled is False:
                 self.send_error(http.client.SERVICE_UNAVAILABLE, "Not Enabled")
@@ -482,8 +543,11 @@ def get_sys_data():
 def check_enabled(configs):
     """Check if any of these config items are enabled."""
     for config in configs:
-        if config['enable'] or config['host'] not in ['localhost','127.0.0.1']:
-            return (config['host'], config['port'])
+        tcp = config.get('tcp', {})
+        host = config.get('host', tcp.get('host'))
+        port = config.get('port', tcp.get('port'))
+        if config['enable'] or host not in ['localhost', '127.0.0.1']:
+            return (host, port)
     return False
 
 if __name__ == "__main__":

@@ -1,0 +1,327 @@
+.desktop-control {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1003;
+}
+
+
+
+.speed-button {
+  pointer-events: auto;
+  position: absolute;
+  right: 20px;
+  bottom: calc(2rem + 205px + env(safe-area-inset-bottom)); /* Ensure it sits above the center-map-button */
+  width: 50px;
+  height: 50px;
+  background-color: white;
+  color: black;
+  border: none;
+  border-radius: 50%;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  font-size: 24px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease, bottom 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+.rewind-button {
+  pointer-events: auto;
+  position: absolute;
+  right: 20px;
+  bottom: calc(2rem + 260px + env(safe-area-inset-bottom)); /* Ensure it sits above the center-map-button */
+  width: 50px;
+  height: 50px;
+  background-color: white;
+  color: black;
+  border: none;
+  border-radius: 50%;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  font-size: 24px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease, bottom 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+.fast-forward-button {
+  pointer-events: auto;
+  position: absolute;
+  right: 20px;
+  bottom: calc(2rem + 315px + env(safe-area-inset-bottom)); /* Ensure it sits above the center-map-button */
+  width: 50px;
+  height: 50px;
+  background-color: white;
+  color: black;
+  border: none;
+  border-radius: 50%;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  font-size: 24px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease, bottom 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.play-button {
+  pointer-events: auto;
+  position: absolute;
+  right: 20px;
+  bottom: calc(2rem + 370px + env(safe-area-inset-bottom)); /* Ensure it sits above the center-map-button */
+  width: 50px;
+  height: 50px;
+  background-color: white;
+  color: black;
+  border: none;
+  border-radius: 50%;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  font-size: 24px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease, bottom 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.speed-button:hover,
+.rewind-button:hover,
+.fast-forward-button:hover,
+.play-button:hover {
+  background-color: #f0f0f0;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  transform: scale(1.1);
+}
+
+/* home page buttons (group) */
+.button-group {
+  display: flex;
+  justify-content: space-between; /* spread evenly */
+  margin-top: 1rem; /* spacing ^ button group */
+}
+
+
+/* DARK MODE BELOW THIS LINE */
+
+.dark-mode .play-button,
+.dark-mode .fast-forward-button,
+.dark-mode .rewind-button,
+.dark-mode .speed-button {
+  background-color: #1E1E1E; /* dark gray background for ALL */
+  color: #ffffff; /* all white text ! */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5); /* stronger shadow for dark mode */
+}
+
+.dark-mode .info-item,
+.dark-mode .info-box h1 {
+  color: white; /* this is to catch any text that stays black */
+  text-align: center;
+}
+
+
+.dark-mode .play-button:hover,
+.dark-mode .fast-forward-button:hover,
+.dark-mode .rewind-button:hover,
+.dark-mode .speed-button:hover{
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7); /* shadow underneath button */
+  background-color: #333;
+  transform: scale(1.05); /* make bigger */
+}
+
+.speed-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  pointer-events: none; /* keep hover tooltips working on the button */
+}
+
+.rewind-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  pointer-events: none; /* keep hover tooltips working on the button */
+}
+
+.fast-forward-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  pointer-events: none; /* keep hover tooltips working on the button */
+}
+
+.play-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  pointer-events: none; /* keep hover tooltips working on the button */
+}
+
+/* modal - does not variate in dark mode */
+.speed-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9000;
+  pointer-events: auto;
+}
+
+.speed-modal-content {
+  background-color: white;
+  padding: 2rem;
+  border-radius: 20px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
+  width: 90%;
+  max-width: 500px;
+  color: black; /* ! keep text black in dark mode ! */
+  text-align: center;
+  pointer-events: auto;
+  z-index: 9001;
+}
+
+.speed-modal-content h1 {
+  margin-bottom: 1rem;
+  color: black;
+}
+
+.speed-modal-textarea {
+  width: 100px;
+  height: 100px;
+  margin-bottom: 1rem;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+/* button to close modal*/
+.speed-modal-buttons {
+   display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin: 20px 0;
+  z-index: 99999;
+}
+
+.half-speed-modal-icon {
+  position: relative; /* position relative to container */
+  background-color: #ccc; /* light gray background */
+  color: black; /* text color */
+  border-radius: 20px; /* make it circular */
+  width: 65px; /* size of the icon */
+  height: 45px;
+  display: flex;
+  justify-content: center; /* center text horizontally */
+  align-items: center; /* center text vertically */
+  font-size: 1.2rem; /* font size */
+  cursor: pointer; /* pointer on hover */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); /* subtle shadow */
+  transition: background-color 0.3s, transform 0.2s; /* smooth hover effect */
+  pointer-events: auto;
+  z-index: 99999; /* Bring icon to the front */
+}
+
+.half-speed-modal-icon:hover {
+  transform: scale(1.05);
+  opacity: 0.9;
+}
+
+.reg-speed-modal-icon {
+  position: relative; /* position relative to container */
+  background-color: #ccc; /* light gray background */
+  color: black; /* text color */
+  border-radius: 20px; /* make it circular */
+  width: 65px; /* size of the icon */
+  height: 25px;
+  display: flex;
+  justify-content: center; /* center text horizontally */
+  align-items: center; /* center text vertically */
+  font-size: 1.2rem; /* font size */
+  cursor: pointer; /* pointer on hover */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); /* subtle shadow */
+  transition: background-color 0.3s, transform 0.2s; /* smooth hover effect */
+  pointer-events: auto;
+  z-index: 99999; /* Bring icon to the front */
+}
+
+.reg-speed-modal-icon:hover {
+  transform: scale(1.05);
+  opacity: 0.9;
+}
+
+.one-half-speed-modal-icon {
+  position: relative; /* position relative to container */
+  background-color: #ccc; /* light gray background */
+  color: black; /* text color */
+  border-radius: 20px; /* make it circular */
+  width: 65px; /* size of the icon */
+  height: 45px;
+  display: flex;
+  justify-content: center; /* center text horizontally */
+  align-items: center; /* center text vertically */
+  font-size: 1.2rem; /* font size */
+  cursor: pointer; /* pointer on hover */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); /* subtle shadow */
+  transition: background-color 0.3s, transform 0.2s; /* smooth hover effect */
+  pointer-events: auto;
+  z-index: 99999; /* Bring icon to the front */
+}
+
+.one-half-speed-modal-icon:hover {
+  transform: scale(1.05);
+  opacity: 0.9;
+}
+
+.double-speed-modal-icon {
+  position: relative; /* position relative to container */
+  background-color: #ccc; /* light gray background */
+  color: black; /* text color */
+  border-radius: 20px; /* make it circular */
+  width: 30px; /* size of the icon */
+  height: 30px;
+  display: flex;
+  justify-content: center; /* center text horizontally */
+  align-items: center; /* center text vertically */
+  font-size: 1.2rem; /* font size */
+  cursor: pointer; /* pointer on hover */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); /* subtle shadow */
+  transition: background-color 0.3s, transform 0.2s; /* smooth hover effect */
+  pointer-events: auto;
+  z-index: 99999; /* Bring icon to the front */
+}
+
+.double-speed-modal-icon:hover {
+  transform: scale(1.05);
+  opacity: 0.9;
+}
+
+.speed-modal-button.cancel {
+  background-color: red;
+}
+
+.speed-modal-button.cancel:hover {
+  background-color: darkred;
+}
+
+.speed-modal-buttons .selected {
+  background-color: #8d2626;
+  color: white;
+  border: 2px solid #8d2626;
+}
+

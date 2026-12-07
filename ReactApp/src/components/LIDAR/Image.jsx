@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import InfoButton from '../InfoButton';
 var scale = 0.1;
 var decay = 10;
 
@@ -285,6 +286,7 @@ export default function Image() {
           height={600}
           style={{ border: '1px solid black' }}
         />
+        <InfoButton />
       </div>
     );
   }

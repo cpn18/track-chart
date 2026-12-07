@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import '../App.css';
 import { useTheme } from '../ThemeContext';
 import Footer from '../components/Footer';
+import Controlbar from '../components/ControlBar';
+import SliderInput from '../components/Slider'
 
 /**
  * LPCM Page:
@@ -66,6 +68,8 @@ const LPCM = () => {
       
       {/* footer */}
       <Footer />
+      <Controlbar />
+      <SliderInput />
     </div>
   );
 };

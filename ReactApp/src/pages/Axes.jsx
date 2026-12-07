@@ -2,7 +2,9 @@ import React, { useState, useEffect } from 'react';
 import './IMU.css';
 import '../App.css';
 import Footer from '../components/Footer';
+import Controlbar from '../components/ControlBar';
 import AxesChart from '../components/IMU/AxesChart'
+import SliderInput from '../components/Slider'
 
 import {ms_to_mph} from './Home';
 
@@ -145,6 +147,8 @@ const Axes = () => {
       )}
 
       <Footer />
+      <Controlbar />
+      <SliderInput />
     </div>
   );
 };

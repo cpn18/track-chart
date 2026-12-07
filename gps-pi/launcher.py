@@ -8,17 +8,14 @@ import signal
 from multiprocessing import Process
 import util
 import time
-import pytermgui as ptg
-import psutil as psu
+import psutil as psu # type: ignore
 import traceback
 
-CONFIG = """
-config:
-    Window:
-        styles:
-            border: 'ivory'
-            corner: 'ivory'
-"""
+# textual imports
+from textual.app import App, ComposeResult
+from textual.containers import Vertical
+from textual.widgets import Static
+
 children = {}
 
 def cleanup(sig, frame):
@@ -46,7 +43,8 @@ def get_children_status() -> str:
 
     res = ""
     for c_name, (c_pid, status) in status.items():
-        res += "[/ bold]" + c_name + "[/] [/ italic](" + str(c_pid) + ")[/] " + ("[inverse lawngreen]Running\n" if status == True else "[inverse crimson]Stopped\n")
+        res += c_name + " (" + str(c_pid) + ") " + ("Running\n" if status == True else "Stopped\n")
+        #res += "[/ bold]" + c_name + "[/] [/ italic](" + str(c_pid) + ")[/] " + ("[inverse lawngreen]Running\n" if status == True else "[inverse crimson]Stopped\n")
 
     return res
 
@@ -69,10 +67,6 @@ def launch(task):
         os.execv(path, args)
         sys.exit(-1)
 
-def quit(manager: ptg.WindowManager) -> None:
-    manager.stop()
-    clean_children()
-
 def launcher():
     # Prepare to clean child processes
     signal.signal(signal.SIGINT, cleanup)
@@ -92,26 +86,38 @@ def launcher():
         sys.exit(0)
 
     time.sleep(1)
-    with ptg.WindowManager() as manager:
-        window = (
-            ptg.Window(
-                "Press [inverse crimson]Ctlr-C[/] To Exit",
-                get_children_status(),
-                "",
-                # ["[inverse crimson]Exit", lambda *_: quit(manager)],
-                width = 60,
-                box = "DOUBLE"
-            )
-            .set_title("[bold crimson]PiRail Launcher")
-            # .center()
-        )
-        manager.add(window)
+    # replace with txt.ComposeResult (?)
+    class TestWindow(App):
+        CSS = """
+        #launcher {
+            width: 60;
+            border: double crimson;
+        }
+        """
+
+        def compose(self) -> ComposeResult:
+            with Vertical(id="launcher"):
+                yield Static("Press Ctrl-Q to Exit")
+                yield Static(get_children_status())
+    
+    if __name__ == "__main__":
+        TestWindow().run()
+        # VVV  post-run behavior  VVV
+        clean_children()
+    else:
+        print("__name__ != \"__main__\"")
+        exit()
+
 
 if __name__ == "__main__":
     try:
         OUTPUT = sys.argv[-1]
     except IndexError:
-        OUTPUT = os.path.join(os.getenv("HOME"), "gps-data")
+        _home = os.getenv("HOME")
+        if _home is None:
+            print("Fatal: Failed to get environment variable `HOME`.")
+            exit(1)
+        OUTPUT = os.path.join(_home, "gps-data")
     os.makedirs(OUTPUT, exist_ok=True)
 
     children = {}

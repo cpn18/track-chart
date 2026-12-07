@@ -14,7 +14,7 @@
   right: 10px; /* spacing from right */
   background-color: #ccc; /* light gray background */
   color: black; /* text color */
-  border-radius: 50%; /* make it circular */
+  border-radius: 20px; /* make it circular */
   width: 30px; /* size of the icon */
   height: 30px;
   display: flex;
@@ -24,6 +24,7 @@
   cursor: pointer; /* pointer on hover */
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); /* subtle shadow */
   transition: background-color 0.3s, transform 0.2s; /* smooth hover effect */
+  z-index: 99999; /* Bring icon to the front */
 }
 
 .toggle-info-icon:hover {

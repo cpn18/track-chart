@@ -9,6 +9,7 @@ import {
   draw_circle,
   fade_points
 } from '../draw/pirail_draw'; // <--- adapt to your own location
+import InfoButton from '../InfoButton';
 
 // We'll replicate the color map and the logic from pirail_lidar.js:
 
@@ -322,6 +323,7 @@ function LidarView({ lidarData }) {
   return (
     <div>
       <canvas id="lidarCanvas" ref={canvasRef} width={480} height={180} />
+      <InfoButton />
     </div>
   );
 }

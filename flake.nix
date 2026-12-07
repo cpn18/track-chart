@@ -27,7 +27,9 @@
           python312Packages.multiprocess
           python312Packages.pip
           python312Packages.psutil
-	        python312Packages.typing-extensions
+          python312Packages.pytest
+          python312Packages.textual
+          python312Packages.typing-extensions
           nodejs_24
 	  typescript
         ] ++ (with pkgs; pkgs.lib.optionals isLinux) [
@@ -44,8 +46,8 @@
                 python312Packages.venvShellHook
               ]);
             postVenvCreation = ''
-              pip install PyTermGUI
               npm install -D vite@7.1.12
+              npm install react-input-slider
             '';
             shellHook = ''
             '';
@@ -60,8 +62,8 @@
                 python312Packages.venvShellHook
               ]);
             postVenvCreation = ''
-              pip install PyTermGUI
               npm install -D vite@7.1.12
+              npm install react-input-slider
             '';
             shellHook = ''
             '';

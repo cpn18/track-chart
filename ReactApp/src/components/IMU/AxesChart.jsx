@@ -9,6 +9,7 @@ import {
   Legend,
 } from 'chart.js'; // you can find the chart.js documentation here https://www.chartjs.org/
 import { Line } from 'react-chartjs-2';
+import InfoButton from '../InfoButton';
 
 function AxesChart({ att }) {
     ChartJS.register(
@@ -99,6 +100,7 @@ function AxesChart({ att }) {
             <Line options={pitch_options} data={pitch} height={"100%"} />
             <Line options={roll_options} data={roll} height={"100%"} />
             <Line options={speed_options} data={speed} height={"100%"} />
+            <InfoButton />
         </div>
     )
 }

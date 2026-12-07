@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState, useRef } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap, LayersControl, ScaleControl } from 'react-leaflet';
 import L from 'leaflet';
@@ -6,6 +7,9 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { useTheme } from '../ThemeContext';
 import './Home.css';
 import Footer from '../components/Footer';
+import Controlbar from '../components/ControlBar';
+import InfoButton from '../components/InfoButton';
+import SliderInput from '../components/Slider';
 
 // PiRail logo - light and dark mode
 const logoLight = `/pirailBlack.png`;
@@ -81,6 +85,9 @@ const RecenterMap = ({ center }) => {
 const Home = () => {
   /* user location and alt */
   const [config, setConfig] = useState(null);
+  const { isDarkMode } = useTheme();
+  /* time range of the simulator's data file (for the seek slider) */
+  const [simBounds, setSimBounds] = useState({ first: null, last: null });
   const [enabled, setEnabled] = useState(true);
   const [userLocation, setUserLocation] = useState(null);
   const [altitude, setAltitude] = useState(null);
@@ -89,17 +96,81 @@ const Home = () => {
   const [pois, setPois] = usePoi();
   const [zoom] = useState(16);
   const [showModal, setShowModal] = useState(false);
+  /* Prepare to accept file uploads */
+const fileInputRef = useRef(null);
+const [showFileUpload, setShowFileUpload] = useState(false);
+
+const toggleFileModal = () => {
+  setShowFileUpload(prev => !prev);
+};
+
+const [selectedFile, setSelectedFile] = useState(null);
+const handleFileChange = (event) => {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  if (!file.name.toLowerCase().endsWith(".json")) {
+    alert("Please select a JSON file.");
+    return;
+  }
+
+  if (file) {
+    console.log('Selected file:', file.name);
+    setSelectedFile(file);
+  }
+};
+const handleFileUpload = async () => {
+  if (!selectedFile) {
+    console.error("No file selected!");
+    return;
+  }
+
+  try {
+    console.log(
+      `Uploading ${selectedFile.name} (${(selectedFile.size / 1024 / 1024).toFixed(2)} MB)`
+    )
+
+    // stream file contents to backend
+    const response = await fetch("/playback/file", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/octet-stream",
+        "X-Filename": encodeURIComponent(selectedFile.name)
+      },
+      body: selectedFile
+    });
+
+    if (!response.ok) {
+      throw new Error(`Upload failed: ${response.status}`);
+    }
+
+    const result = await response.text();
+
+    console.log("Upload successful:", result || "(empty response body)")
+
+    setSelectedFile(null);
+    toggleFileModal();
+  } catch (error) {
+    console.error("File upload failed:", error);
+    alert("Unable to upload file. Please check that it contains valid JSONL.");
+  }
+};
   const [poiDescription, setPoiDescription] = useState('');
   const [editingIndex, setEditingIndex] = useState(null);
   /* delete confirmation modal */
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteIndex, setDeleteIndex] = useState(null);
-  /* handle dark/light mode */
-  const { isDarkMode } = useTheme();
   /* ref for map instance */
   const mapRef = useRef(null);
   /* track the current time */
   const [currentTime, setCurrentTime] = useState(false);
+  const currentTimestampRef = useRef(null);
+  const pendingSeekRef = useRef(null);
+  /* track whether the simulator is enabled */
+  const [isSimulation, setIsSimulation] = useState(false);
+  const [rawIsoTime, setRawIsoTime] = useState(null);
+  const [isPlaying, setIsPlaying] = useState(true);
   /* toggling info tab (mobile!) */
   const [isInfoTabOpen, setIsInfoTabOpen] = useState(false);
   const [startY, setStartY] = useState(0);
@@ -109,6 +180,7 @@ const Home = () => {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   /* check if the user is online/offline */
   const [isOnline, setIsOnline] = useState(false /* navigator.onLine */);
+  
   
   /* toggle map centering */
   const handleCenterMap = () => {
@@ -192,6 +264,7 @@ const Home = () => {
       .then((data) => {
         setConfig(data);
         setEnabled(Boolean(data.gps?.enable) || Boolean(data.sim?.enable));
+        setIsSimulation(Boolean(data.sim?.enable));
         console.log('Config fetched');
       })
       .catch((err) => {
@@ -204,6 +277,7 @@ const Home = () => {
         gpsStream.addEventListener("pirail_TPV", handleDataUpdate);
         gpsStream.addEventListener("pirail_SYS", handleSysUpdate);
         gpsStream.addEventListener("pirail_POI", handlePoiUpdate);
+        
       
         gpsStream.onopen = function() {
           console.log("gps connection opened");
@@ -219,6 +293,84 @@ const Home = () => {
     }
   }, []);
 
+  /* get the data file's first/last timestamps from the simulator */
+  useEffect(() => {
+    fetch('/sim/config')
+      .then((res) => {
+        if (!res.ok) throw new Error(`${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        setSimBounds({
+          first: data.sim?.first_time ?? null,
+          last: data.sim?.last_time ?? null,
+        });
+      })
+      .catch((err) => console.error('Error fetching sim time range:', err));
+  }, []);
+
+  /* ask the simulator to jump to the given ISO 8601 timestamp */
+  const seekTo = async (isoTime) => {
+    try {
+      const res = await fetch('/sim/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sim: { start_time: isoTime } }),
+      });
+      if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+    } catch (err) {
+      console.error('Seek failed:', err);
+    }
+  };
+
+  /* calculates time change jump, uses seekTo to execute jump */
+  const handleSeek = (offsetSeconds) => {
+    if (!isSimulation || !currentTimestampRef.current) return;
+
+    const currentMilliseconds = Date.parse(currentTimestampRef.current);
+
+    if (Number.isNaN(currentMilliseconds)) {
+      console.error('Invalid playback timestamp');
+      return;
+    }
+
+    let targetMilliseconds = currentMilliseconds + (offsetSeconds * 1000);
+
+    // Don't exceed start or end of sim data
+    const firstMilliseconds = simBounds.first
+      ? Date.parse(simBounds.first)
+      : null;
+    const lastMilliseconds = simBounds.last
+      ? Date.parse(simBounds.last)
+      : null;
+
+    if (firstMilliseconds !== null && !Number.isNaN(firstMilliseconds)) {
+      targetMilliseconds = Math.max(targetMilliseconds, firstMilliseconds);
+    }
+
+    if (lastMilliseconds !== null && !Number.isNaN(lastMilliseconds)) {
+      targetMilliseconds = Math.min(targetMilliseconds, lastMilliseconds);
+    }
+
+    const targetTimestamp = new Date(targetMilliseconds).toISOString();
+
+    // Preserve original timestamp with consecutive button presses
+    const baselineMilliseconds = pendingSeekRef.current?.baselineMilliseconds ?? currentMilliseconds
+
+    // Record requested destination
+    pendingSeekRef.current = {
+      baselineMilliseconds,
+      targetMilliseconds,
+    }
+
+    // immedate updates allow consecutive clicks
+    currentTimestampRef.current = targetTimestamp;
+    setRawIsoTime(targetTimestamp);
+    setCurrentTime(targetTimestamp.replace('T', ' ').split('.')[0]);
+
+    seekTo(targetTimestamp);
+  }
+
   const handleSysUpdate = (event) => {
     //console.log(event);
     var sys = JSON.parse(event.data);
@@ -233,7 +385,7 @@ const Home = () => {
   const handleDataUpdate = (event) => {
     //console.log(event);
     var tpv = JSON.parse(event.data);
-    //console.log(tpv)
+    // console.log("FRONTEND RECEIVED TPV:", tpv.time);
 
     // Location
     if (tpv.lat !== undefined && tpv.lon !== undefined) {
@@ -260,10 +412,47 @@ const Home = () => {
     }
     // Time
     if (tpv.time != undefined) {
+      const incomingMilliseconds = Date.parse(tpv.time);
+      const pendingSeek = pendingSeekRef.current;
+
+      let shouldUpdateTime = true;
+
+      // Check if simulator has reached requested seek position
+      if (pendingSeek) {
+        const { baselineMilliseconds, targetMilliseconds } = pendingSeek;
+
+        const reachedTarget = targetMilliseconds >= baselineMilliseconds ?
+            incomingMilliseconds >= targetMilliseconds :
+            incomingMilliseconds >= targetMilliseconds &&
+            incomingMilliseconds < baselineMilliseconds;
+
+        if (reachedTarget) {
+          // Simulator has reached new position
+          pendingSeekRef.current = null;
+        } else {
+          // Ignore timestamps from previous playback position
+          shouldUpdateTime = false;
+        }
+      }
+
+      // Old function content
+      {/**currentTimestampRef.current = tpv.time;
+      setRawIsoTime(tpv.time);  // Need to check whether currentTimestampRef will conflict or not
       if (tpv.simulated) {
         setCurrentTime(tpv.time.replace('T', ' ').split('.')[0])
       } else {
         setCurrentTime(tpv.time.split('T')[1].split('.')[0])
+      }*/}
+
+      if (shouldUpdateTime && !Number.isNaN(incomingMilliseconds)) {
+        currentTimestampRef.current = tpv.time;
+        setRawIsoTime(tpv.time);
+
+        if (tpv.simulated) {
+          setCurrentTime(tpv.time.replace('T', ' ').split('.')[0]);
+        } else {
+          setCurrentTime(tpv.time.split('T')[1].split('.')[0]);
+        }
       }
     }
   };
@@ -380,7 +569,7 @@ const Home = () => {
               }
               attribution='&copy; OpenStreetMap contributors & CartoDB'
             />
-	    <ScaleControl position="topright" />
+	    <ScaleControl position="bottomright" />
           </LayersControl.BaseLayer>
           {/* ORM overlay */}
           <LayersControl.Overlay checked name="Railways (OpenRailwayMap)">
@@ -520,6 +709,23 @@ const Home = () => {
         />
       </button>
 
+      {/* button to upload files */}
+      <button
+        className={`file-upload-button`}
+        onClick={toggleFileModal}
+        title={'Upload File'}
+      >
+        <img
+          src={
+            isDarkMode
+              ? `/uploadicon_dark.png`
+              : `/uploadicon_light.png`
+          }
+          alt={'File Upload'}
+          className="file-upload-icon"
+        />
+      </button>
+
       <div className="network-status">
         {isOnline ? "🛰️ Online Map" : "📦 Offline Map"}
       </div>
@@ -564,9 +770,76 @@ const Home = () => {
           </div>
         </div>
       )}
+      {/* render file upload menu */}
+      {showFileUpload && (
+        <div className="file-modal-overlay">
+          <div className="file-modal-content">
+            <h1>Welcome to the Playback File Upload!</h1>
+              <p>
+                Please only upload JSON files collected using the PiRail boxes.
+              </p>
+              <p>
+                Current file: {" "}
+                {selectedFile ? selectedFile.name : "No file selected"}
+              </p>
+              {/* 0.5 mark - currently causes a flip into dark mode when pressed (needs to be changed to effect speed) */} 
+              <div className="file-modal-buttons">
+                  <button
+                      type="button"
+                      className="file-upload-modal-button"
+                      onClick={() => {
+                        console.log("Choose File clicked");
 
-      {/* footer - not sure if i need this anymore? going to keep for now. */}
+                        if (fileInputRef.current) {
+                          fileInputRef.current.click();
+                        } else {
+                          console.error("File input reference is missing!");
+                        }
+                      }}
+                    >
+                      Choose File
+                    </button>
+                  <input
+                      type="file"
+                      ref={fileInputRef}
+                      onChange={handleFileChange}
+                      accept=".json,application/json"
+                      style={{
+                        display: 'none'
+                      }}
+                    />
+
+                  {selectedFile && (
+                    <button
+                      type="button"
+                      className="file-upload-modal-button"
+                      onClick={handleFileUpload}
+                    >
+                      Upload File
+                    </button>
+                  )}
+                </div>
+              <button className="modal-button cancel" onClick={toggleFileModal}>
+                CLOSE
+              </button>
+          </div>
+        </div>
+      )}
       <Footer />
+      <Controlbar 
+        onFastForward={() => handleSeek(10)}
+        onRewind={() => handleSeek(-10)}
+        seekDisabled={!isSimulation || !currentTimestampRef.current}
+        isPlaying={isPlaying} setIsPlaying={setIsPlaying} 
+      />
+      <InfoButton />
+      <SliderInput
+        startTime={simBounds.first}
+        endTime={simBounds.last}
+        currentTime={rawIsoTime}
+        isPlaying={isPlaying}
+        onSeek={seekTo}
+      />
     </div>
   );
 };

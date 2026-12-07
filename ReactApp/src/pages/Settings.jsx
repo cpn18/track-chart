@@ -626,14 +626,6 @@ const Settings = () => {
           <button className="action-button" onClick={setReset}>RESET</button>
           <button className="action-button" onClick={setPower}>POWER</button>
         </div>
-        <div className="simulator-button-container">
-          <button
-            className="simulator-button"
-            onClick={() => navigate('/simulator')}
-          >
-            SIMULATOR
-          </button>
-        </div>
       </div>
 
       

@@ -9,6 +9,7 @@ import {
   Legend,
 } from 'chart.js'; // you can find the chart.js documentation here https://www.chartjs.org/
 import { Line } from 'react-chartjs-2';
+import InfoButton from '../InfoButton';
 
 function SpeedChart({ att }) {
     ChartJS.register(
@@ -99,6 +100,7 @@ function SpeedChart({ att }) {
             <Line options={speed_options} data={speed} height={"100%"} />
             <Line options={acc_x_options} data={acc_x} height={"100%"} />
             <Line options={acc_z_options} data={acc_z} height={"100%"} />
+            <InfoButton />
         </div>
     )
 }
